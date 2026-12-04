@@ -32,6 +32,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare Darya Termeh demo
+        run: |
+          if [ -f darya-termeh-demo-site.zip ]; then
+            mkdir -p public
+            unzip -oq darya-termeh-demo-site.zip -d public
+            test -f public/darya-termeh/index.html
+          else
+            echo "Darya Termeh demo archive is not present yet; skipping."
+          fi
+
       - name: Build Next.js
         run: npm run build
 
