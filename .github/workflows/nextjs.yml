@@ -79,6 +79,34 @@ jobs:
         run: |
           mkdir -p ./out/Something-Special
           cp -R ./Something-Special/. ./out/Something-Special/
+      - name: Include Darya Termeh demo
+        run: |
+          if [ -f "darya-termeh.zip" ]; then
+            rm -rf /tmp/darya-termeh-source
+            mkdir -p /tmp/darya-termeh-source ./out/darya-termeh/js
+            unzip -q darya-termeh.zip -d /tmp/darya-termeh-source
+            UI_DIR="$(find /tmp/darya-termeh-source -type d -path "*/front-end/UI" | head -n 1)"
+            if [ -z "$UI_DIR" ]; then
+              echo "Could not find front-end/UI inside darya-termeh.zip"
+              exit 1
+            fi
+            JS_DIR="$(dirname "$UI_DIR")/js"
+            test -d "$JS_DIR"
+            cp "$UI_DIR"/*.html ./out/darya-termeh/
+            cp "$JS_DIR"/*.js ./out/darya-termeh/js/
+            python3 - <<'PY'
+          from pathlib import Path
+          for page in Path("out/darya-termeh").glob("*.html"):
+              html = page.read_text(encoding="utf-8")
+              html = html.replace("../js/", "./js/")
+              html = html.replace("services.html", "service.html")
+              if 'name="robots"' not in html:
+                  html = html.replace("</head>", '  <meta name="robots" content="noindex, nofollow">\\n</head>')
+              page.write_text(html, encoding="utf-8")
+          PY
+          else
+            echo "darya-termeh.zip not found; skipping demo."
+          fi
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
