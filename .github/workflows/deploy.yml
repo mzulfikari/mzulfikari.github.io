@@ -54,7 +54,7 @@ jobs:
               html = html.replace("../js/", "./js/")
               html = html.replace("services.html", "service.html")
               if 'name="robots"' not in html:
-                  html = html.replace("</head>", '  <meta name="robots" content="noindex, nofollow">\\n</head>')
+                  html = html.replace("</head>", '  <meta name="robots" content="noindex, nofollow">\n</head>')
               page.write_text(html, encoding="utf-8")
           PY
           else
